@@ -1,11 +1,11 @@
 package api.api;
 
-import api.api_specifications.ApiRequestSpecification;
 import api.test_data.request.BeerRequest;
 import api.test_data.response.beer.AddBeerResponse;
 import api.test_data.response.beer.GetBeerResponse;
 import api.test_data.response.beer.UpdateBeerResponse;
 import io.qameta.allure.Step;
+import io.restassured.common.mapper.TypeRef;
 import io.restassured.response.Response;
 
 import java.util.List;
@@ -15,13 +15,15 @@ import static io.restassured.RestAssured.given;
 public final class BeerApiRequests {
     @Step("Request to get all beer records GET /beers")
     public static List<GetBeerResponse> getBeerRequestReturnList() {
-        var response = given()
+        return  given()
                 .spec(ApiRequestSpecification.getRequestSpecification())
                 .basePath("/beers")
                 .when()
                 .get()
-                .thenReturn();
-        return response.jsonPath().getList("", GetBeerResponse.class);
+                .then()
+                .extract()
+                .body()
+                .as(new TypeRef<>() {});
     }
 
     @Step("Request to get all beer records GET /beers")

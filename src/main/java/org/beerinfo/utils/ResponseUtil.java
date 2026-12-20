@@ -3,13 +3,14 @@ package org.beerinfo.utils;
 import io.javalin.http.Context;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public class ResponseUtil {
 
     public static void respondWithError(Context ctx, int statusCode, String errorMessage) {
         ctx.status(statusCode);
-        ctx.json(Map.of("error", errorMessage));
+        ctx.json(Map.of("error", List.of(errorMessage)));
     }
 
     public static void respondWithInternalServerError(Context ctx) {

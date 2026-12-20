@@ -1,10 +1,10 @@
 package api.breweries_service_test;
 
+import api.api.BreweryApiRequests;
 import api.db_query.BreweryQuery;
 import api.extensions.annotation.brewery.RandomBreweryData;
 import api.test_data.request.BreweryRequest;
 import api.test_data.response.brewery.UpdateBreweryResponse;
-import api.api.BreweryApiRequests;
 import io.qameta.allure.Allure;
 import io.qameta.allure.Story;
 import org.beerinfo.data.dto.api.brewery.GetBreweryResponseDTO;

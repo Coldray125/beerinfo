@@ -6,7 +6,8 @@ import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
 
-import java.util.*;
+import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 
 public final class ValidationUtils {
@@ -48,7 +49,11 @@ public final class ValidationUtils {
         String raw = ctx.queryParam(name);
 
         if (raw == null || raw.isBlank()) {
-            ctx.status(400).json(Map.of("error", "Missing '" + name + "' query parameter"));
+            ResponseUtil.respondWithError(
+                    ctx,
+                    400,
+                    "Missing '" + name + "' query parameter"
+            );
             return null;
         }
 

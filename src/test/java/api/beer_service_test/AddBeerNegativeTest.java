@@ -5,15 +5,16 @@ import api.db_query.BreweryQuery;
 import api.extensions.annotation.beer.RandomBeerData;
 import api.test_data.request.BeerRequest;
 import api.test_data.response.beer.BeerErrorResponse;
+import api.test_data.response.brewery.BreweryErrorResponse;
 import io.qameta.allure.Allure;
 import io.qameta.allure.Story;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import java.net.HttpURLConnection;
+
 import static api.test_utils.RandomValueUtils.randomNegativeLong;
-import static jakarta.servlet.http.HttpServletResponse.SC_NOT_FOUND;
-import static org.apache.http.HttpStatus.SC_BAD_REQUEST;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
@@ -31,10 +32,10 @@ class AddBeerNegativeTest {
         var response = BeerApiRequests.addBeerRequestReturnResponse(request);
 
         Allure.step("Check response status code", () ->
-                assertThat(response.getStatusCode()).isEqualTo(SC_BAD_REQUEST));
+                assertThat(response.getStatusCode()).isEqualTo(HttpURLConnection.HTTP_BAD_REQUEST));
 
         Allure.step("Check error message for blank name", () -> {
-            BeerErrorResponse errorObject = response.body().as(BeerErrorResponse.class);
+            BeerErrorResponse errorObject = response.as(BeerErrorResponse.class);
             assertThat(errorObject.error()).as("response errors array").isNotEmpty();
             assertThat(errorObject.error().getFirst()).isEqualTo("Name cannot be blank");
         });
@@ -47,7 +48,7 @@ class AddBeerNegativeTest {
         var response = BeerApiRequests.addBeerRequestReturnResponse(request);
 
         Allure.step("Check response status code", () ->
-                assertThat(response.getStatusCode()).isEqualTo(SC_BAD_REQUEST));
+                assertThat(response.getStatusCode()).isEqualTo(HttpURLConnection.HTTP_BAD_REQUEST));
 
         Allure.step("Check error message for blank style", () -> {
             BeerErrorResponse errorObject = response.body().as(BeerErrorResponse.class);
@@ -63,10 +64,10 @@ class AddBeerNegativeTest {
         var response = BeerApiRequests.addBeerRequestReturnResponse(request);
 
         Allure.step("Check response status code", () ->
-                assertThat(response.getStatusCode()).isEqualTo(SC_BAD_REQUEST));
+                assertThat(response.getStatusCode()).isEqualTo(HttpURLConnection.HTTP_BAD_REQUEST));
 
         Allure.step("Check error message for missing breweryId", () -> {
-            BeerErrorResponse errorObject = response.body().as(BeerErrorResponse.class);
+            BeerErrorResponse errorObject = response.as(BeerErrorResponse.class);
             assertThat(errorObject.error()).as("response errors array").isNotEmpty();
             assertThat(errorObject.error().getFirst()).isEqualTo("BreweryId cannot be null");
         });
@@ -79,10 +80,10 @@ class AddBeerNegativeTest {
         var response = BeerApiRequests.addBeerRequestReturnResponse(request);
 
         Allure.step("Check response status code", () ->
-                assertThat(response.getStatusCode()).isEqualTo(SC_BAD_REQUEST));
+                assertThat(response.getStatusCode()).isEqualTo(HttpURLConnection.HTTP_BAD_REQUEST));
 
         Allure.step("Check error message for negative breweryId", () -> {
-            BeerErrorResponse errorObject = response.body().as(BeerErrorResponse.class);
+            BeerErrorResponse errorObject = response.as(BeerErrorResponse.class);
             assertThat(errorObject.error()).as("response errors array").isNotEmpty();
             assertThat(errorObject.error().getFirst()).isEqualTo("BreweryId must be positive");
         });
@@ -97,13 +98,13 @@ class AddBeerNegativeTest {
         var response = BeerApiRequests.addBeerRequestReturnResponse(request);
 
         Allure.step("Check response status code", () ->
-                assertThat(response.getStatusCode()).as("status code").isEqualTo(SC_NOT_FOUND));
+                assertThat(response.getStatusCode()).as("status code").isEqualTo(HttpURLConnection.HTTP_NOT_FOUND));
 
         String expectedErrorText = "Wrong brewery id: %d, beer cannot be added."
                 .formatted(nonExistentBreweryId);
 
         Allure.step("Check error message for non-existent breweryId", () -> {
-            var responseError = response.body().jsonPath().getString("error");
+            var responseError = response.as(BreweryErrorResponse.class).error().getFirst();
             assertThat(responseError).as("response errors array").isNotEmpty();
             assertThat(responseError).isEqualTo(expectedErrorText);
         });
@@ -119,9 +120,9 @@ class AddBeerNegativeTest {
         var response = BeerApiRequests.addBeerRequestReturnResponse(request);
 
         Allure.step("Check response status code", () ->
-                assertThat(response.getStatusCode()).isEqualTo(SC_BAD_REQUEST));
+                assertThat(response.getStatusCode()).isEqualTo(HttpURLConnection.HTTP_BAD_REQUEST));
 
-        BeerErrorResponse errorObject = response.body().as(BeerErrorResponse.class);
+        BeerErrorResponse errorObject = response.as(BeerErrorResponse.class);
 
         Allure.step("Check multiple validation error messages", () -> assertSoftly(softly -> {
             softly.assertThat(errorObject.error().contains("Name cannot be blank")).isTrue();

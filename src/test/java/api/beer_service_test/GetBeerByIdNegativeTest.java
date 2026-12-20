@@ -1,7 +1,8 @@
 package api.beer_service_test;
 
-import api.db_query.BeerQuery;
 import api.api.BeerApiRequests;
+import api.db_query.BeerQuery;
+import api.test_data.response.beer.BeerErrorResponse;
 import api.test_utils.RandomValueUtils;
 import io.qameta.allure.Allure;
 import io.qameta.allure.Story;
@@ -13,10 +14,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import java.net.HttpURLConnection;
 import java.util.stream.Stream;
 
-import static org.apache.http.HttpStatus.SC_BAD_REQUEST;
-import static org.apache.http.HttpStatus.SC_NOT_FOUND;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Story("Beer_API")
@@ -30,10 +30,10 @@ class GetBeerByIdNegativeTest {
         var response = BeerApiRequests.getBeerByIdRequestReturnResponse(String.valueOf(lastBeerId));
 
         Allure.step("Check response status code", () ->
-                assertThat(response.getStatusCode()).isEqualTo(SC_NOT_FOUND));
+                assertThat(response.getStatusCode()).isEqualTo(HttpURLConnection.HTTP_NOT_FOUND));
 
         Allure.step("Check error message for nonexistent ID", () -> {
-            String actualResponse = response.body().jsonPath().get("error");
+            String actualResponse = response.as(BeerErrorResponse.class).error().getFirst();
             String expectedResponse = "Beer with id: " + (lastBeerId) + " not found";
             assertThat(actualResponse).isEqualTo(expectedResponse);
         });
@@ -53,10 +53,10 @@ class GetBeerByIdNegativeTest {
         Response response = BeerApiRequests.getBeerByIdRequestReturnResponse(beerId);
 
         Allure.step("Check response status code", () ->
-                assertThat(response.getStatusCode()).isEqualTo(SC_BAD_REQUEST));
+                assertThat(response.getStatusCode()).isEqualTo(HttpURLConnection.HTTP_BAD_REQUEST));
 
         Allure.step("Check error message for invalid ID format", () -> {
-            String actualResponse = response.body().jsonPath().get("error");
+            String actualResponse = response.as(BeerErrorResponse.class).error().getFirst();
             assertThat(actualResponse).isEqualTo(expectedResponse);
         });
     }

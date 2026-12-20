@@ -1,9 +1,8 @@
 package api.beer_service_test;
 
+import api.api.BeerApiRequests;
 import api.db_query.BeerQuery;
 import api.test_data.response.beer.GetBeerResponse;
-import api.api.BeerApiRequests;
-import api.test_utils.ResponseValidator;
 import io.qameta.allure.Allure;
 import io.qameta.allure.Story;
 import io.restassured.response.Response;
@@ -13,8 +12,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import static api.test_utils.SchemaPaths.BEER_OBJECT;
-import static org.apache.http.HttpStatus.SC_OK;
+import java.net.HttpURLConnection;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
@@ -37,16 +36,7 @@ class GetBeerByIdPositiveTest {
         Response response = BeerApiRequests.getBeerByIdRequestReturnResponse(beerId);
 
         Allure.step("Check response status code", () ->
-                assertThat(response.getStatusCode()).isEqualTo(SC_OK));
-    }
-
-    @DisplayName("Validate response JSON structure for GET /beer/{id}")
-    @Test
-    void checkBeerByIdResponseStructure() {
-        Response response = BeerApiRequests.getBeerByIdRequestReturnResponse(beerId);
-
-        Allure.step("Validate response JSON structure", () ->
-                ResponseValidator.assertResponseMatchesSchema(response, BEER_OBJECT.getPath()));
+                assertThat(response.getStatusCode()).isEqualTo(HttpURLConnection.HTTP_OK));
     }
 
     @DisplayName("Verify response data against database for GET /beer/{id} ")

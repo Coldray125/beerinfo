@@ -1,7 +1,8 @@
 package api.beer_service_test;
 
-import api.db_query.BeerQuery;
 import api.api.BeerApiRequests;
+import api.db_query.BeerQuery;
+import api.test_data.response.beer.DeleteBeerByIdResponse;
 import io.qameta.allure.Allure;
 import io.qameta.allure.Story;
 import org.beerinfo.data.dto.api.beer.GetBeerResponseDTO;
@@ -10,7 +11,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import static org.apache.http.HttpStatus.SC_OK;
+import java.net.HttpURLConnection;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Story("Beer_API")
@@ -31,11 +33,11 @@ class DeleteBeerPositiveTest {
         var response = BeerApiRequests.deleteBeerRequestReturnResponse(beerId);
 
         Allure.step("Check response status code", () ->
-                assertThat(response.getStatusCode()).as("status code").isEqualTo(SC_OK));
+                assertThat(response.getStatusCode()).as("status code").isEqualTo(HttpURLConnection.HTTP_OK));
 
         Allure.step("Check response message indicates deletion", () -> {
             String expectedText = "Beer with id: " + beerId + " was deleted";
-            String responseText = response.body().path("message");
+            String responseText = response.as(DeleteBeerByIdResponse.class).message();
             assertThat(responseText).as("response message").isEqualTo(expectedText);
         });
     }
