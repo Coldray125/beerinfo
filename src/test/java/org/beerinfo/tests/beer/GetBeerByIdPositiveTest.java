@@ -32,7 +32,7 @@ class GetBeerByIdPositiveTest {
 
     @DisplayName("Verify response code is 200 for GET /beer/{id}")
     @Test
-    void checkBeerByIdResponseCode() {
+    void getBeerByIdStatusCodeTest() {
         Response response = BeerApiRequests.getBeerByIdRequestReturnResponse(beerId);
 
         Allure.step("Check response status code", () ->
@@ -41,7 +41,7 @@ class GetBeerByIdPositiveTest {
 
     @DisplayName("Verify response data against database for GET /beer/{id} ")
     @Test
-    void checkValuesInBeerByIdResponse() {
+    void getBeerByIdMatchesDbTest() {
         GetBeerResponse response = BeerApiRequests.getBeerByIdRequest(beerId);
 
         Allure.step("Verify response fields against database values", () -> assertSoftly(softly -> {

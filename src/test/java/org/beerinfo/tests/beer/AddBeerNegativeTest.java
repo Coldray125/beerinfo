@@ -27,7 +27,7 @@ class AddBeerNegativeTest {
 
     @DisplayName("Error: Blank Name in POST /beer")
     @Test
-    void checkAddBeerErrorEmptyName() {
+    void addBeerBlankNameTest() {
         request.setName("");
         var response = BeerApiRequests.addBeerRequestReturnResponse(request);
 
@@ -43,7 +43,7 @@ class AddBeerNegativeTest {
 
     @DisplayName("Error: Blank Style in POST /beer")
     @Test
-    void checkAddBeerErrorEmptyStyle() {
+    void addBeerBlankStyleTest() {
         request.setStyle("");
         var response = BeerApiRequests.addBeerRequestReturnResponse(request);
 
@@ -59,7 +59,7 @@ class AddBeerNegativeTest {
 
     @DisplayName("Error: Missing BreweryId in POST /beer")
     @Test
-    void checkAddBeerErrorEmptyBreweryId() {
+    void addBeerMissingBreweryIdTest() {
         request.setBreweryId(null);
         var response = BeerApiRequests.addBeerRequestReturnResponse(request);
 
@@ -75,7 +75,7 @@ class AddBeerNegativeTest {
 
     @DisplayName("Error: Negative BreweryId in POST /beer")
     @Test
-    void checkAddBeerErrorNegativeNumbersBreweryId() {
+    void addBeerNegativeBreweryIdTest() {
         request.setBreweryId(randomNegativeLong(111111L, 999999L));
         var response = BeerApiRequests.addBeerRequestReturnResponse(request);
 
@@ -91,7 +91,7 @@ class AddBeerNegativeTest {
 
     @DisplayName("Error: Non-existent BreweryId in POST /beer")
     @Test
-    void checkAddBeerErrorNonExistentBreweryId() {
+    void addBeerNonexistentBreweryIdTest() {
         long nonExistentBreweryId = BreweryQuery.getMaxBreweryId() + 1000;
         request.setBreweryId(nonExistentBreweryId);
 
@@ -112,7 +112,7 @@ class AddBeerNegativeTest {
 
     @DisplayName("Verify multiple validation errors in POST /beer")
     @Test
-    void checkAddBeerMultipleErrors() {
+    void addBeerMultipleValidationErrorsTest() {
         request.setName("");
         request.setStyle("");
         request.setBreweryId(null);

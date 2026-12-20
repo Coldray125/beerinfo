@@ -30,37 +30,31 @@ class UpdateBeerPositiveTest {
         beerId = String.valueOf(entity.beerId());
     }
 
-    @DisplayName("Verify response text for PUT /beer/{id}")
+    @DisplayName("Verify response for PUT /beer/{id}")
     @Test
-    void checkUpdateBeerResponseText() {
-        UpdateBeerResponse fullResponse = BeerApiRequests.updateBeerRequest(request, beerId);
-        String expectedText = String.format("Beer with id: %s was updated.", beerId);
+    void updateBeerResponseTest() {
+        UpdateBeerResponse response = BeerApiRequests.updateBeerRequest(request, beerId);
+        UpdateBeerResponse.BeerDetails updatedBeer = response.beer();
+        String expectedMessage = String.format("Beer with id: %s was updated.", beerId);
 
-        Allure.step("Check response message", () -> {
-            String responseText = fullResponse.message();
-            assertThat(responseText).isEqualTo(expectedText);
+        assertSoftly(softly -> {
+            Allure.step("Check response message", () ->
+                    softly.assertThat(response.message()).as("message").isEqualTo(expectedMessage));
+
+            Allure.step("Check response fields against request values", () -> {
+                softly.assertThat(updatedBeer.abv()).as("abv").isEqualByComparingTo(request.getAbv());
+                softly.assertThat(updatedBeer.name()).as("name").isEqualTo(request.getName());
+                softly.assertThat(updatedBeer.ibuNumber()).as("ibu_number").isEqualTo(request.getIbuNumber());
+                softly.assertThat(updatedBeer.style()).as("style").isEqualTo(request.getStyle());
+                softly.assertThat(updatedBeer.breweryId()).as("brewery_id").isEqualTo(request.getBreweryId());
+                softly.assertThat(updatedBeer.ounces()).as("ounces").isEqualByComparingTo(request.getOunces());
+            });
         });
-    }
-
-    @DisplayName("Verify response data matches request for PUT /beer/{id}")
-    @Test
-    void checkValuesAddBeerResponse() {
-        UpdateBeerResponse fullResponse = BeerApiRequests.updateBeerRequest(request, beerId);
-        UpdateBeerResponse.BeerDetails response = fullResponse.beer();
-
-        Allure.step("Check response fields against request values", () -> assertSoftly(softly -> {
-            softly.assertThat(response.abv()).as("abv").isEqualByComparingTo(request.getAbv());
-            softly.assertThat(response.name()).as("name").isEqualTo(request.getName());
-            softly.assertThat(response.ibuNumber()).as("ibu_number").isEqualTo(request.getIbuNumber());
-            softly.assertThat(response.style()).as("style").isEqualTo(request.getStyle());
-            softly.assertThat(response.breweryId()).as("brewery_id").isEqualTo(request.getBreweryId());
-            softly.assertThat(response.ounces()).as("ounces").isEqualByComparingTo(request.getOunces());
-        }));
     }
 
     @DisplayName("Verify data in response against database for PUT /beer/{id}")
     @Test
-    void checkAddBeerWriteInDatabase() {
+    void updateBeerPersistsToDbTest() {
         UpdateBeerResponse fullResponse = BeerApiRequests.updateBeerRequest(request, beerId);
         UpdateBeerResponse.BeerDetails response = fullResponse.beer();
 

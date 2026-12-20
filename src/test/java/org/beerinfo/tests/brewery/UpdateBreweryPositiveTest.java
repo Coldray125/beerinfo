@@ -33,34 +33,30 @@ class UpdateBreweryPositiveTest {
         breweryId = BreweryQuery.addRandomBreweryReturnId();
     }
 
-    @DisplayName("Verify response data matches request for PUT /brewery/{breweryId}")
+    @DisplayName("PUT /brewery/{id} returns success message and updated brewery")
     @Test
-    void checkUpdateBreweryResponseData() {
-        var fullResponse = BreweryApiRequests.updateBreweryRequest(request, String.valueOf(breweryId));
-        UpdateBreweryResponse.BreweryDetails responseObject = fullResponse.brewery();
-
-        Allure.step("Check response fields match request data", () -> assertSoftly(softly -> {
-            softly.assertThat(responseObject.name()).as("name").isEqualTo(request.getName());
-            softly.assertThat(responseObject.city()).as("city").isEqualTo(request.getCity());
-            softly.assertThat(responseObject.state()).as("state").isEqualTo(request.getState());
-            softly.assertThat(responseObject.country()).as("country").isEqualTo(request.getCountry());
-        }));
-    }
-
-    @DisplayName("Verify response message for successful PUT /brewery/{breweryId}")
-    @Test
-    void checkUpdateBreweryResponseText() {
-        var fullResponse = BreweryApiRequests.updateBreweryRequest(request, String.valueOf(breweryId));
+    void updateBreweryResponseTest() {
+        UpdateBreweryResponse response = BreweryApiRequests.updateBreweryRequest(request, String.valueOf(breweryId));
+        UpdateBreweryResponse.BreweryDetails updatedBrewery = response.brewery();
         String expectedMessage = String.format("Brewery with id: %s was updated.", breweryId);
 
-        Allure.step("Check response message indicates successful update", () ->
-                assertThat(fullResponse.message()).isEqualTo(expectedMessage));
+        assertSoftly(softly -> {
+            Allure.step("Check response message", () ->
+                    softly.assertThat(response.message()).as("message").isEqualTo(expectedMessage));
+
+            Allure.step("Check response fields against request values", () -> {
+                softly.assertThat(updatedBrewery.name()).as("name").isEqualTo(request.getName());
+                softly.assertThat(updatedBrewery.city()).as("city").isEqualTo(request.getCity());
+                softly.assertThat(updatedBrewery.state()).as("state").isEqualTo(request.getState());
+                softly.assertThat(updatedBrewery.country()).as("country").isEqualTo(request.getCountry());
+            });
+        });
     }
 
     @DisplayName("Verify database data update with valid country for PUT /brewery/{breweryId}")
     @ParameterizedTest
     @EnumSource(SupportedCountry.class)
-    void checkUpdateBreweryWithValidCountry(SupportedCountry country) {
+    void updateBreweryPersistsToDbTest(SupportedCountry country) {
         request.setCountry(country.getCountryName());
         var fullResponse = BreweryApiRequests.updateBreweryRequest(request, String.valueOf(breweryId));
         UpdateBreweryResponse.BreweryDetails updateResponse = fullResponse.brewery();

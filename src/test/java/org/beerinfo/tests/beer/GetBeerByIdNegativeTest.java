@@ -25,7 +25,7 @@ class GetBeerByIdNegativeTest {
 
     @DisplayName("Error: Retrieve Nonexistent Beer by ID in GET /beer/(beerId)")
     @Test
-    void checkBeerByIdWrongIdResponseMessage() {
+    void getBeerByIdNonexistentIdTest() {
         long lastBeerId = BeerQuery.getMaxBeerId() + 1000;
         var response = BeerApiRequests.getBeerByIdRequestReturnResponse(String.valueOf(lastBeerId));
 
@@ -39,7 +39,7 @@ class GetBeerByIdNegativeTest {
         });
     }
 
-    static private Stream<Arguments> nonValidIdProvider() {
+    static private Stream<Arguments> invalidIdProvider() {
         return Stream.of(
                 Arguments.of("", "Missing 'beerId' query parameter"),
                 Arguments.of("null", "Invalid Beer ID format. Only numeric values are allowed."),
@@ -47,9 +47,9 @@ class GetBeerByIdNegativeTest {
     }
 
     @DisplayName("Error: Retrieve Beer with Invalid ID Format in GET /beer/(beerId)")
-    @ParameterizedTest(name = "Invalid beerId: {0} -> expected response: {1}")
-    @MethodSource("nonValidIdProvider")
-    void checkBeerByIdWrongFormatIdResponseMessage(String beerId, String expectedResponse) {
+    @ParameterizedTest(name = "Invalid beerId: ''{0}'' -> expected response: {1}")
+    @MethodSource("invalidIdProvider")
+    void getBeerByIdInvalidIdFormatTest(String beerId, String expectedResponse) {
         Response response = BeerApiRequests.getBeerByIdRequestReturnResponse(beerId);
 
         Allure.step("Check response status code", () ->

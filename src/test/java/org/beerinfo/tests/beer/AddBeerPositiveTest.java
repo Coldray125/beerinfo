@@ -24,33 +24,32 @@ class AddBeerPositiveTest {
 
     @DisplayName("Verify response data for POST /beer")
     @Test
-    void checkAddBeerWriteInDatabase() {
-        var fullResponse = BeerApiRequests.addBeerRequest(request);
-        AddBeerResponse.BeerDetails responseObject = fullResponse.beer();
-        var beerEntity = BeerQuery.getBeerById(responseObject.beerId());
+    void addBeerResponseMatchesDbTest() {
+        var response = BeerApiRequests.addBeerRequest(request);
+        AddBeerResponse.BeerDetails addedBeer = response.beer();
+        var beerEntity = BeerQuery.getBeerById(addedBeer.beerId());
 
-        Allure.step("Verify fullResponse fields against database values", () -> assertSoftly(softly -> {
-            softly.assertThat(beerEntity.getBeerId()).as("beer_id").isEqualTo(responseObject.beerId());
-            softly.assertThat(beerEntity.getAbv()).as("abv").isEqualByComparingTo(responseObject.abv());
-            softly.assertThat(beerEntity.getName()).as("name").isEqualTo(responseObject.name());
-            softly.assertThat(beerEntity.getIbuNumber()).as("ibu_number").isEqualTo(responseObject.ibuNumber());
-            softly.assertThat(beerEntity.getStyle()).as("style").isEqualTo(responseObject.style());
-            softly.assertThat(beerEntity.getBreweryId()).as("brewery_id").isEqualTo(responseObject.breweryId());
-            softly.assertThat(beerEntity.getOunces()).as("ounces").isEqualByComparingTo(responseObject.ounces());
+        Allure.step("Check response message", () -> {
+            assertThat(response.message()).isEqualTo("Beer added successfully.");
+        });
+
+        Allure.step("Verify beer data fields against database values", () -> assertSoftly(softly -> {
+            softly.assertThat(beerEntity.getBeerId()).as("beer_id").isEqualTo(addedBeer.beerId());
+            softly.assertThat(beerEntity.getAbv()).as("abv").isEqualByComparingTo(addedBeer.abv());
+            softly.assertThat(beerEntity.getName()).as("name").isEqualTo(addedBeer.name());
+            softly.assertThat(beerEntity.getIbuNumber()).as("ibu_number").isEqualTo(addedBeer.ibuNumber());
+            softly.assertThat(beerEntity.getStyle()).as("style").isEqualTo(addedBeer.style());
+            softly.assertThat(beerEntity.getBreweryId()).as("brewery_id").isEqualTo(addedBeer.breweryId());
+            softly.assertThat(beerEntity.getOunces()).as("ounces").isEqualByComparingTo(addedBeer.ounces());
         }));
     }
 
     @DisplayName("Verify response message for POST /beer")
     @Test
-    void checkAddBeerResponseText() {
+    void addBeerStatusCodeTest() {
         var response = BeerApiRequests.addBeerRequestReturnResponse(request);
 
         Allure.step("Check response status code", () ->
                 assertThat(response.getStatusCode()).as("status code").isEqualTo(SC_CREATED));
-
-        Allure.step("Check response message", () -> {
-            String responseText = response.as(AddBeerResponse.class).message();
-            assertThat(responseText).isEqualTo("Beer added successfully.");
-        });
     }
 }

@@ -17,7 +17,7 @@ class GetAllBreweriesTest {
 
     @DisplayName("Verify response returns successful status for GET /breweries")
     @Test
-    void checkGetAllBreweriesStatusCode() {
+    void getAllBreweriesStatusCodeTest() {
         var response = BreweryApiRequests.getBreweriesRequestReturnResponse();
 
         Allure.step("Check response status code", () ->

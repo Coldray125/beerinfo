@@ -29,7 +29,7 @@ class DeleteBeerPositiveTest {
 
     @DisplayName("Check response message for DELETE /beer/{beerId}")
     @Test
-    void checkDeleteBeerResponseText() {
+    void deleteBeerResponseTest() {
         var response = BeerApiRequests.deleteBeerRequestReturnResponse(beerId);
 
         Allure.step("Check response status code", () ->

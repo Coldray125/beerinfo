@@ -22,7 +22,7 @@ class GetAllBeersTest {
 
     @DisplayName("Verify response contains record added to Postgres in GET /beers")
     @Test
-    void checkGetAllBeersContainsAddedRecord() {
+    void getAllBeersContainsAddedBeerTest() {
         GetBeerResponseDTO entityDTO = BeerQuery.addRandomBeerReturnDTO();
         List<GetBeerResponse> responseList = BeerApiRequests.getBeerRequestReturnList();
 
@@ -43,7 +43,7 @@ class GetAllBeersTest {
 
     @DisplayName("Verify response code for GET /beers")
     @Test
-    void checkGetAllBeersStatusCode() {
+    void getAllBeersStatusCodeTest() {
         var response = BeerApiRequests.getBeerRequestReturnResponse();
 
         Allure.step("Check response status code", () ->
